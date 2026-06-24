@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>Farmer Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+    <h1>Farmer Dashboard</h1>
+</header>
+
+<div class="container">
+
+<h2>Add Product</h2>
+
+<form id="productForm">
+
+    <input
+        type="text"
+        id="productName"
+        placeholder="Product Name"
+        required
+    >
+
+    <input
+        type="text"
+        id="category"
+        placeholder="Category"
+        required
+    >
+
+    <input
+        type="number"
+        id="price"
+        placeholder="Price"
+        required
+    >
+
+    <input
+        type="number"
+        id="quantity"
+        placeholder="Quantity"
+        required
+    >
+
+    <input
+        type="text"
+        id="farmerName"
+        placeholder="Farmer Name"
+        required
+    >
+
+    <input
+        type="text"
+        id="image"
+        placeholder="Image URL"
+    >
+
+    <button type="submit">
+        Add Product
+    </button>
+
+</form>
+
+<hr>
+
+<h2>Product List</h2>
+
+<div id="productList"></div>
+
+</div>
+
+<script>
+
+const form = document.getElementById("productForm");
+
+form.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    const product = {
+
+        productName:
+        document.getElementById("productName").value,
+
+        category:
+        document.getElementById("category").value,
+
+        price:
+        document.getElementById("price").value,
+
+        quantity:
+        document.getElementById("quantity").value,
+
+        farmerName:
+        document.getElementById("farmerName").value,
+
+        image:
+        document.getElementById("image").value
+    };
+
+    const response = await fetch(
+        "http://localhost:5000/api/products/add",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(product)
+        }
+    );
+
+    if(response.ok){
+        alert("Product Added Successfully");
+        loadProducts();
+        form.reset();
+    }
+
+});
+
+async function loadProducts(){
+
+    const response = await fetch(
+        "http://localhost:5000/api/products"
+    );
+
+    const products = await response.json();
+
+    let output = "";
+
+    products.forEach(product => {
+
+        output += `
+        <div class="card">
+            <h3>${product.productName}</h3>
+            <p>Category: ${product.category}</p>
+            <p>Price: ₹${product.price}</p>
+            <p>Quantity: ${product.quantity}</p>
+            <p>Farmer: ${product.farmerName}</p>
+        </div>
+        `;
+
+    });
+
+    document.getElementById("productList").innerHTML =
+    output;
+
+}
+
+loadProducts();
+
+</script>
+
+</body>
+</html>
